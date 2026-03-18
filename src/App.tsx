@@ -1,18 +1,27 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
-// Importando a sua interface da pasta types
 import type { WeatherData } from './types/Weather';
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_KEY;
 
+/**
+ * Função principal do app que busca a cidade e carrega o clima.
+ * 
+ * @returns {JSX.Element} JSX element
+ */
 function App() {
   const [city, setCity] = useState('');
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Função principal de busca
+  /**
+   * Função principal de busca
+   * 
+   * @param {string} cityToSearch Cidade a ser buscada
+   * @returns {Promise<void>} Promise que resolve quando a busca terminar
+   */
   const fetchWeather = async (cityToSearch: string) => {
     if (!cityToSearch) return;
 
@@ -23,13 +32,17 @@ function App() {
       const url = `https://api.openweathermap.org/data/2.5/weather?q=${cityToSearch}&units=metric&appid=${API_KEY}&lang=pt_br`;
       const response = await axios.get<WeatherData>(url);
       
+      // Atualiza o estado com os dados da API
       setWeather(response.data);
+      // Salva a última cidade na local storage
       localStorage.setItem('lastCity', cityToSearch);
     } catch (err) {
+      // Atualiza o estado com o erro
       setError("Cidade não encontrada. Tente novamente!");
       setWeather(null);
       console.error(err);
     } finally {
+      // Atualiza o estado de loading
       setLoading(false);
     }
   };
